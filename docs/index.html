@@ -3,265 +3,84 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glow — a simple evening red-light filter for macOS</title>
-<meta name="description" content="Glow slowly turns your Mac's screen red in the evening. Three times and a slider. No location, no sunrise maths, no account.">
+<title>Glow — evening red-light filter for macOS</title>
+<meta name="description" content="Glow slowly turns your Mac's screen red in the evening. Three times and a slider.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='34' fill='%23ff5a2a'/></svg>">
 <style>
-  :root {
-    --bg: #120c0b;
-    --ink: #f6ece6;
-    --muted: #b8a39a;
-    --line: rgba(255, 220, 200, 0.12);
-    --ember: #ff5a2a;
-    --amber: #ffb347;
-    --card: rgba(255, 240, 230, 0.04);
-    --serif: ui-serif, "New York", Georgia, serif;
-    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
-    --mono: ui-monospace, "SF Mono", Menlo, monospace;
-  }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
   body {
     margin: 0;
-    background:
-      radial-gradient(1200px 600px at 50% -10%, rgba(255, 120, 60, 0.22), transparent 60%),
-      radial-gradient(900px 500px at 50% 110%, rgba(200, 30, 20, 0.18), transparent 60%),
-      var(--bg);
-    color: var(--ink);
-    font: 17px/1.6 var(--sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 48px 24px;
+    background: radial-gradient(900px 500px at 50% 0%, rgba(255, 110, 50, 0.16), transparent 65%), #120c0b;
+    color: #f6ece6;
+    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    text-align: center;
     -webkit-font-smoothing: antialiased;
   }
-  a { color: var(--amber); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
-
-  nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; }
-  .logo { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: 0.02em; }
-  .logo i { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, var(--amber), var(--ember)); box-shadow: 0 0 18px rgba(255, 90, 42, 0.7); }
-  nav a { color: var(--muted); font-size: 15px; }
-
-  header { text-align: center; padding: 72px 0 40px; }
-  h1 { font: 400 clamp(44px, 8vw, 84px)/1.02 var(--serif); margin: 0 0 20px; letter-spacing: -0.02em; }
-  h1 em { font-style: italic; background: linear-gradient(90deg, var(--amber), var(--ember) 60%, #c81e14); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .lede { color: var(--muted); font-size: 20px; max-width: 560px; margin: 0 auto 40px; }
-
-  .install { max-width: 680px; margin: 0 auto; }
-  .cmd { display: flex; align-items: center; gap: 12px; background: #0b0706; border: 1px solid var(--line); border-radius: 14px; padding: 8px 8px 8px 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
-  .cmd code { flex: 1; font: 14px/1.5 var(--mono); color: #ffd9c2; white-space: nowrap; overflow-x: auto; text-align: left; scrollbar-width: none; }
-  .cmd code::-webkit-scrollbar { display: none; }
-  .cmd code span { color: var(--muted); user-select: none; }
-  button.copy { flex: none; border: 0; border-radius: 9px; padding: 10px 16px; font: 600 14px var(--sans); color: #1a0a05; background: linear-gradient(180deg, var(--amber), var(--ember)); cursor: pointer; transition: transform .1s; }
-  button.copy:active { transform: scale(0.97); }
-  .meta { color: var(--muted); font-size: 14px; margin-top: 14px; }
-
-  section { padding: 72px 0; border-top: 1px solid var(--line); }
-  h2 { font: 400 clamp(30px, 4.5vw, 44px)/1.1 var(--serif); margin: 0 0 14px; letter-spacing: -0.01em; }
-  .sub { color: var(--muted); max-width: 560px; margin: 0 0 40px; }
-
-  /* Demo */
-  .demo { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; align-items: center; }
-  @media (max-width: 820px) { .demo { grid-template-columns: 1fr; } }
-  .screen { position: relative; border-radius: 14px; overflow: hidden; background: #fff; color: #1d1d1f; box-shadow: 0 0 0 10px #241917, 0 0 0 11px #3a2a26, 0 40px 80px rgba(0,0,0,0.5); aspect-ratio: 16 / 10.5; font-size: 13px; }
-  .bar { height: 28px; background: #f2f2f4; border-bottom: 1px solid #e2e2e6; display: flex; align-items: center; gap: 7px; padding: 0 12px; }
-  .bar b { width: 11px; height: 11px; border-radius: 50%; }
-  .bar b:nth-child(1) { background: #ff5f57; } .bar b:nth-child(2) { background: #febc2e; } .bar b:nth-child(3) { background: #28c840; }
-  .bar span { margin-left: auto; font-size: 11px; color: #6e6e73; font-variant-numeric: tabular-nums; }
-  .page { padding: 22px 26px; display: grid; grid-template-columns: 1fr 120px; gap: 20px; }
-  .page h3 { margin: 0 0 8px; font: 600 20px/1.2 var(--sans); }
-  .page p { margin: 0 0 10px; color: #424245; line-height: 1.5; }
-  .btn { display: inline-block; background: #0a84ff; color: #fff; border-radius: 7px; padding: 6px 12px; font-weight: 600; font-size: 12px; margin-top: 4px; }
-  .photo { border-radius: 10px; background: linear-gradient(160deg, #6ec6ff, #2e7bd6 45%, #7bd389 46%, #3a9b4f); height: 100%; min-height: 110px; }
-  .swatches { display: flex; gap: 6px; margin-top: 12px; }
-  .swatches i { width: 22px; height: 22px; border-radius: 6px; }
-  .tint { position: absolute; inset: 0; mix-blend-mode: multiply; pointer-events: none; transition: background-color .15s linear; }
-
-  .controls { display: grid; gap: 28px; }
-  .control label { display: flex; justify-content: space-between; font-size: 15px; color: var(--muted); margin-bottom: 10px; }
-  .control label b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 6px; outline: none; }
-  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.5); cursor: grab; }
-  input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: #fff; cursor: grab; }
-  #time { background: linear-gradient(90deg, #ffe9a8 0%, #ffb347 16%, #ff5a2a 34%, #b3140c 50%, #b3140c 87%, #ffe9a8 100%); }
-  #strength { background: linear-gradient(90deg, #ffd9a0, #ff8a3a, #ff2a10); }
-  .phase { font-size: 14px; color: var(--muted); padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
-  .phase b { color: var(--ink); }
-
-  /* Features */
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
-  .card .t { font-family: var(--mono); color: var(--amber); font-size: 26px; margin-bottom: 6px; }
-  .card h4 { margin: 0 0 6px; font-size: 17px; }
-  .card p { margin: 0; color: var(--muted); font-size: 15px; }
-
-  .nots { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-  .nots span { border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 14px; color: var(--muted); }
-  .nots span::before { content: "✕ "; color: var(--ember); }
-
-  /* FAQ */
-  details { border-bottom: 1px solid var(--line); padding: 18px 0; }
-  summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+"; color: var(--muted); font-weight: 400; }
-  details[open] summary::after { content: "–"; }
-  details p { color: var(--muted); margin: 10px 0 0; max-width: 720px; }
-  details code { font: 13px var(--mono); background: #0b0706; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; color: #ffd9c2; }
-
-  footer { border-top: 1px solid var(--line); padding: 36px 0 60px; color: var(--muted); font-size: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  h1 {
+    margin: 0 0 8px;
+    font: 400 64px/1 ui-serif, "New York", Georgia, serif;
+    background: linear-gradient(90deg, #ffb347, #ff5a2a 55%, #c81e14);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  p { margin: 0 0 40px; color: #b8a39a; }
+  .cmd {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 640px;
+    padding: 6px 6px 6px 18px;
+    background: #0b0706;
+    border: 1px solid rgba(255, 220, 200, 0.12);
+    border-radius: 12px;
+  }
+  code {
+    flex: 1;
+    overflow-x: auto;
+    white-space: nowrap;
+    text-align: left;
+    font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace;
+    color: #ffd9c2;
+    scrollbar-width: none;
+  }
+  code::-webkit-scrollbar { display: none; }
+  button {
+    flex: none;
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: #ff6a33;
+    color: #1a0a05;
+    font: 600 14px -apple-system, sans-serif;
+    cursor: pointer;
+  }
+  small { display: block; margin-top: 16px; color: #8a766e; font-size: 13px; }
+  a { color: #8a766e; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <nav>
-    <div class="logo"><i></i>Glow</div>
-    <a href="https://github.com/Danielskauge/glow">GitHub →</a>
-  </nav>
-
-  <header>
-    <h1>Your screen, slowly<br><em>turning red</em> at night.</h1>
-    <p class="lede">Glow is a tiny menu bar app for macOS. Pick when the evening fade starts, when it's fully red, and when it's morning again. That's the whole app.</p>
-    <div class="install">
-      <div class="cmd">
-        <code id="cmd"><span>$ </span>curl -fsSL https://raw.githubusercontent.com/Danielskauge/glow/main/install.sh | bash</code>
-        <button class="copy" id="copy">Copy</button>
-      </div>
-      <div class="meta">Paste into Terminal · macOS 13 or newer · Apple Silicon &amp; Intel · Free &amp; open source</div>
-    </div>
-  </header>
-
-  <section id="demo">
-    <h2>Try the evening.</h2>
-    <p class="sub">Drag the clock. This mock screen is tinted with the same colour curve Glow uses on your real display.</p>
-    <div class="demo">
-      <div class="screen">
-        <div class="bar"><b></b><b></b><b></b><span id="clock">20:00</span></div>
-        <div class="page">
-          <div>
-            <h3>Late-night reading</h3>
-            <p>Bright white and blue light is what keeps your eyes wide awake. As the evening goes on, Glow takes the blue out first, then the green, until only warm red is left.</p>
-            <span class="btn">Continue</span>
-            <div class="swatches"><i style="background:#0a84ff"></i><i style="background:#30d158"></i><i style="background:#ffd60a"></i><i style="background:#ff375f"></i><i style="background:#ffffff;border:1px solid #ddd"></i></div>
-          </div>
-          <div class="photo"></div>
-        </div>
-        <div class="tint" id="tint"></div>
-      </div>
-      <div class="controls">
-        <div class="control">
-          <label>Time of day <b id="timeLabel">21:30</b></label>
-          <input type="range" id="time" min="0" max="900" step="5" value="270">
-        </div>
-        <div class="control">
-          <label>Night strength <b id="strengthLabel">≈ 1850 K</b></label>
-          <input type="range" id="strength" min="0.1" max="1" step="0.01" value="0.75">
-        </div>
-        <div class="phase" id="phase"></div>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <h2>Three times and a slider.</h2>
-    <p class="sub">No location, no sunset calculations, no wake-up time. Just a schedule you set once from the menu bar.</p>
-    <div class="grid">
-      <div class="card"><div class="t">20:00</div><h4>Start fading</h4><p>The screen begins drifting warmer, so gradually you won't notice it happening.</p></div>
-      <div class="card"><div class="t">23:00</div><h4>Full strength</h4><p>Reached the colour you chose, anywhere from a soft warm glow to pure red. It stays there overnight.</p></div>
-      <div class="card"><div class="t">07:00</div><h4>Back to normal</h4><p>Morning: colours snap back to exactly how your display looked before.</p></div>
-    </div>
-    <div class="nots">
-      <span>No location access</span><span>No account</span><span>No analytics</span><span>No Dock icon</span><span>No permissions to grant</span>
-    </div>
-  </section>
-
-  <section>
-    <h2>Questions</h2>
-    <details>
-      <summary>Why install with a Terminal command?</summary>
-      <p>Glow isn't signed with a paid Apple Developer certificate, so macOS would block a normal download with a warning. The command downloads the latest release from GitHub, puts <code>Glow.app</code> in your Applications folder and opens it. You can read <a href="https://github.com/Danielskauge/glow/blob/main/install.sh">the script</a> first — it's 40 lines.</p>
-    </details>
-    <details>
-      <summary>Can I run it alongside f.lux or Night Shift?</summary>
-      <p>Not f.lux — both apps set the display's colour tables and will fight each other, so quit f.lux first. Night Shift works on top of Glow, but you probably want just one of them on.</p>
-    </details>
-    <details>
-      <summary>How does it work?</summary>
-      <p>It scales your display's gamma tables, the same way f.lux does. No screen recording or accessibility permissions are needed, it covers every connected display, and if Glow quits or crashes macOS instantly restores your normal colours. Screenshots and screen recordings aren't tinted.</p>
-    </details>
-    <details>
-      <summary>How do I start it at login?</summary>
-      <p>Click the sun in the menu bar → Settings… → turn on <b>Launch at login</b>. macOS may ask you to approve it once in System Settings → General → Login Items.</p>
-    </details>
-    <details>
-      <summary>How do I update or uninstall it?</summary>
-      <p>To update, run the install command again. To uninstall, choose Quit Glow from the menu bar, then delete <code>Glow.app</code> from your Applications folder.</p>
-    </details>
-  </section>
-
-  <footer>
-    <span>Glow · made by Daniel Skauge</span>
-    <a href="https://github.com/Danielskauge/glow">Source on GitHub</a>
-  </footer>
-</div>
-
+  <h1>Glow</h1>
+  <p>Your Mac's screen, slowly turning red in the evening.</p>
+  <div class="cmd">
+    <code id="cmd">curl -fsSL https://raw.githubusercontent.com/Danielskauge/glow/main/install.sh | bash</code>
+    <button id="copy">Copy</button>
+  </div>
+  <small>Paste into Terminal · macOS 13+ · <a href="https://github.com/Danielskauge/glow">GitHub</a></small>
 <script>
-  // Same colour curve as Sources/Glow/Tint.swift
-  const stops = [
-    [0.00, 6500, 1, 1.000, 1.000],
-    [0.20, 4000, 1, 0.829, 0.648],
-    [0.40, 3000, 1, 0.720, 0.429],
-    [0.55, 2500, 1, 0.644, 0.288],
-    [0.70, 2000, 1, 0.544, 0.087],
-    [0.85, 1500, 1, 0.395, 0.000],
-    [1.00,    0, 1, 0.000, 0.000],
-  ];
-  function lerpStops(l, idx) {
-    l = Math.min(Math.max(l, 0), 1);
-    for (let i = 1; i < stops.length; i++) {
-      if (l <= stops[i][0]) {
-        const a = stops[i - 1], b = stops[i], t = (l - a[0]) / (b[0] - a[0]);
-        return idx.map(k => a[k] + (b[k] - a[k]) * t);
-      }
-    }
-    return idx.map(k => stops[stops.length - 1][k]);
-  }
-  const rgb = l => lerpStops(l, [2, 3, 4]);
-  function kelvinLabel(l) {
-    if (l >= 0.95) return "Pure red";
-    const [k] = lerpStops(Math.min(l, 0.85), [1]);
-    return "≈ " + Math.round(k / 50) * 50 + " K";
-  }
-
-  // Demo schedule: fade 20:00 → 23:00, back to normal at 07:00. Slider runs 17:30 → 08:30.
-  const START = 20 * 60, FULL = 23 * 60, MORNING = 7 * 60, SLIDER_ORIGIN = 17 * 60 + 30;
-  const fmt = m => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
-  const wrap = x => ((x % 1440) + 1440) % 1440;
-
-  const $ = id => document.getElementById(id);
-  function render() {
-    const minute = wrap(SLIDER_ORIGIN + +$("time").value);
-    const strength = +$("strength").value;
-    const fadeLen = wrap(FULL - START), holdLen = wrap(MORNING - FULL), since = wrap(minute - START);
-    let progress, phase;
-    if (since < fadeLen) { progress = since / fadeLen; phase = `<b>Fading · ${Math.round(progress * 100)}%</b> — full strength at ${fmt(FULL)}`; }
-    else if (since < fadeLen + holdLen) { progress = 1; phase = `<b>Full strength</b> until ${fmt(MORNING)}`; }
-    else { progress = 0; phase = `<b>Normal</b> — fade starts at ${fmt(START)}`; }
-
-    const [r, g, b] = rgb(progress * strength);
-    $("tint").style.backgroundColor = `rgb(${r * 255}, ${g * 255}, ${b * 255})`;
-    $("clock").textContent = $("timeLabel").textContent = fmt(minute);
-    $("strengthLabel").textContent = kelvinLabel(strength);
-    $("phase").innerHTML = phase;
-  }
-  $("time").addEventListener("input", render);
-  $("strength").addEventListener("input", render);
-  render();
-
-  $("copy").addEventListener("click", async () => {
-    const text = $("cmd").textContent.replace(/^\$\s*/, "");
-    try { await navigator.clipboard.writeText(text); $("copy").textContent = "Copied"; }
-    catch { $("copy").textContent = "Select & copy"; }
-    setTimeout(() => $("copy").textContent = "Copy", 1600);
-  });
+  const btn = document.getElementById("copy");
+  btn.onclick = async () => {
+    try { await navigator.clipboard.writeText(document.getElementById("cmd").textContent); btn.textContent = "Copied"; }
+    catch { btn.textContent = "Select & copy"; }
+    setTimeout(() => btn.textContent = "Copy", 1600);
+  };
 </script>
 </body>
 </html>
