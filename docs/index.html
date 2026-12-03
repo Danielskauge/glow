@@ -22,7 +22,12 @@
     text-align: center;
     -webkit-font-smoothing: antialiased;
   }
-  .name { margin: 0 0 28px; color: #b8a39a; font-weight: 600; letter-spacing: 0.04em; }
+  .name { display: flex; align-items: center; gap: 10px; margin: 0 0 28px; color: #f6ece6; font-weight: 600; letter-spacing: 0.02em; }
+  .name i {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ffb347, #ff5a2a);
+    box-shadow: 0 0 18px rgba(255, 90, 42, 0.7);
+  }
   h1 {
     margin: 0 0 44px;
     font: 400 clamp(40px, 7vw, 72px)/1.05 ui-serif, "New York", Georgia, serif;
@@ -71,7 +76,7 @@
 </style>
 </head>
 <body>
-  <div class="name">Glow</div>
+  <div class="name"><i></i>Glow</div>
   <h1>Your screen, slowly<br><em>turning red</em> at night.</h1>
   <div class="cmd">
     <code id="cmd">curl -fsSL https://raw.githubusercontent.com/Danielskauge/glow/main/install.sh | bash</code>
