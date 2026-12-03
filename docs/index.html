@@ -22,15 +22,19 @@
     text-align: center;
     -webkit-font-smoothing: antialiased;
   }
+  .name { margin: 0 0 28px; color: #b8a39a; font-weight: 600; letter-spacing: 0.04em; }
   h1 {
-    margin: 0 0 8px;
-    font: 400 64px/1 ui-serif, "New York", Georgia, serif;
-    background: linear-gradient(90deg, #ffb347, #ff5a2a 55%, #c81e14);
+    margin: 0 0 44px;
+    font: 400 clamp(40px, 7vw, 72px)/1.05 ui-serif, "New York", Georgia, serif;
+    letter-spacing: -0.02em;
+  }
+  h1 em {
+    font-style: italic;
+    background: linear-gradient(90deg, #ffb347, #ff5a2a 60%, #c81e14);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
-  p { margin: 0 0 40px; color: #b8a39a; }
   .cmd {
     display: flex;
     align-items: center;
@@ -67,8 +71,8 @@
 </style>
 </head>
 <body>
-  <h1>Glow</h1>
-  <p>Your Mac's screen, slowly turning red in the evening.</p>
+  <div class="name">Glow</div>
+  <h1>Your screen, slowly<br><em>turning red</em> at night.</h1>
   <div class="cmd">
     <code id="cmd">curl -fsSL https://raw.githubusercontent.com/Danielskauge/glow/main/install.sh | bash</code>
     <button id="copy">Copy</button>
