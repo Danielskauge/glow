@@ -3,92 +3,111 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glow — evening red-light filter for macOS</title>
-<meta name="description" content="Glow slowly turns your Mac's screen red in the evening. Three times and a slider.">
+<title>Glow</title>
+<meta name="description" content="Glow slowly turns your screen red in the evening. For macOS and Windows.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='34' fill='%23ff5a2a'/></svg>">
 <style>
+  /* The sun drifts from daylight to deep red, like your screen will. */
+  @property --core { syntax: "<color>"; inherits: true; initial-value: #fffdf6; }
+  @property --rim  { syntax: "<color>"; inherits: true; initial-value: #dfe9ff; }
+  @property --halo { syntax: "<color>"; inherits: true; initial-value: rgba(210, 225, 255, 0.22); }
+
+  @keyframes dusk {
+    0%   { --core: #fffdf6; --rim: #dfe9ff; --halo: rgba(210, 225, 255, 0.22); }
+    35%  { --core: #ffe2a8; --rim: #ffb347; --halo: rgba(255, 179, 71, 0.24); }
+    70%  { --core: #ffb347; --rim: #ff5a2a; --halo: rgba(255, 90, 42, 0.26); }
+    100% { --core: #ff6a33; --rim: #b3140c; --halo: rgba(200, 30, 20, 0.28); }
+  }
+
   * { box-sizing: border-box; }
   body {
     margin: 0;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
     padding: 48px 24px;
-    background: radial-gradient(900px 500px at 50% 0%, rgba(255, 110, 50, 0.16), transparent 65%), #120c0b;
+    background: radial-gradient(700px 520px at 50% 38%, var(--halo), transparent 70%), #110b0a;
     color: #f6ece6;
-    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
-    text-align: center;
+    font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif;
     -webkit-font-smoothing: antialiased;
+    animation: dusk 14s ease-in-out 0.6s both;
   }
-  .name { display: flex; align-items: center; gap: 10px; margin: 0 0 28px; color: #f6ece6; font-weight: 600; letter-spacing: 0.02em; }
-  .name i {
-    width: 18px; height: 18px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #ffb347, #ff5a2a);
-    box-shadow: 0 0 18px rgba(255, 90, 42, 0.7);
+  .sun {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 36%, var(--core), var(--rim) 78%);
+    box-shadow: 0 0 60px 6px var(--rim), 0 0 160px 30px var(--halo);
   }
   h1 {
-    margin: 0 0 44px;
-    font: 400 clamp(40px, 7vw, 72px)/1.05 ui-serif, "New York", Georgia, serif;
-    letter-spacing: -0.02em;
+    margin: 40px 0 56px;
+    font: 400 44px/1 ui-serif, "New York", Georgia, serif;
+    letter-spacing: 0.01em;
   }
-  h1 em {
-    font-style: italic;
-    background: linear-gradient(90deg, #ffb347, #ff5a2a 60%, #c81e14);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  .os { display: flex; gap: 4px; margin-bottom: 12px; padding: 3px; border-radius: 9px; background: rgba(255, 230, 215, 0.06); }
+  .os button {
+    border: 0; border-radius: 7px; padding: 5px 14px;
+    background: none; color: #9c8880; font: inherit; font-size: 13px; cursor: pointer;
   }
+  .os button[aria-pressed="true"] { background: rgba(255, 230, 215, 0.12); color: #f6ece6; }
   .cmd {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    max-width: 640px;
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; max-width: 620px;
     padding: 6px 6px 6px 18px;
-    background: #0b0706;
-    border: 1px solid rgba(255, 220, 200, 0.12);
+    background: #0a0605;
+    border: 1px solid rgba(255, 220, 200, 0.1);
     border-radius: 12px;
   }
   code {
-    flex: 1;
-    overflow-x: auto;
-    white-space: nowrap;
-    text-align: left;
-    font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace;
-    color: #ffd9c2;
-    scrollbar-width: none;
+    flex: 1; overflow-x: auto; white-space: nowrap;
+    font: 13px/1.5 ui-monospace, "SF Mono", Consolas, Menlo, monospace;
+    color: #ffd9c2; scrollbar-width: none;
   }
   code::-webkit-scrollbar { display: none; }
-  button {
-    flex: none;
-    padding: 9px 14px;
-    border: 0;
-    border-radius: 8px;
-    background: #ff6a33;
-    color: #1a0a05;
-    font: 600 14px -apple-system, sans-serif;
-    cursor: pointer;
+  .copy {
+    flex: none; padding: 8px 14px; border: 0; border-radius: 8px;
+    background: #ff6a33; color: #1a0a05; font: 600 13px -apple-system, "Segoe UI", sans-serif; cursor: pointer;
   }
-  small { display: block; margin-top: 16px; color: #8a766e; font-size: 13px; }
-  a { color: #8a766e; }
+  small { margin-top: 14px; color: #7d6a63; font-size: 13px; }
+  a { color: inherit; }
+  @media (prefers-reduced-motion: reduce) { body { animation-duration: 0s; animation-delay: 0s; } }
 </style>
 </head>
 <body>
-  <div class="name"><i></i>Glow</div>
-  <h1>Your screen, slowly<br><em>turning red</em> at night.</h1>
-  <div class="cmd">
-    <code id="cmd">curl -fsSL https://raw.githubusercontent.com/Danielskauge/glow/main/install.sh | bash</code>
-    <button id="copy">Copy</button>
+  <div class="sun" aria-hidden="true"></div>
+  <h1>Glow</h1>
+
+  <div class="os" role="group" aria-label="Operating system">
+    <button data-os="mac" aria-pressed="true">macOS</button>
+    <button data-os="win" aria-pressed="false">Windows</button>
   </div>
-  <small>Paste into Terminal · macOS 13+ · <a href="https://github.com/Danielskauge/glow">GitHub</a></small>
+  <div class="cmd">
+    <code id="cmd"></code>
+    <button class="copy" id="copy">Copy</button>
+  </div>
+  <small><span id="hint"></span> · <a href="https://github.com/Danielskauge/glow">GitHub</a></small>
+
 <script>
-  const btn = document.getElementById("copy");
-  btn.onclick = async () => {
-    try { await navigator.clipboard.writeText(document.getElementById("cmd").textContent); btn.textContent = "Copied"; }
-    catch { btn.textContent = "Select & copy"; }
-    setTimeout(() => btn.textContent = "Copy", 1600);
+  const os = {
+    mac: { cmd: "curl -fsSL https://raw.githubusercontent.com/Danielskauge/glow/main/install.sh | bash", hint: "Paste into Terminal" },
+    win: { cmd: "irm https://raw.githubusercontent.com/Danielskauge/glow/main/install.ps1 | iex", hint: "Paste into PowerShell" },
+  };
+  const buttons = document.querySelectorAll(".os button");
+  function pick(key) {
+    document.getElementById("cmd").textContent = os[key].cmd;
+    document.getElementById("hint").textContent = os[key].hint;
+    buttons.forEach(b => b.setAttribute("aria-pressed", b.dataset.os === key));
+  }
+  buttons.forEach(b => b.onclick = () => pick(b.dataset.os));
+  pick(/Windows/.test(navigator.userAgent) ? "win" : "mac");
+
+  const copy = document.getElementById("copy");
+  copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(document.getElementById("cmd").textContent); copy.textContent = "Copied"; }
+    catch { copy.textContent = "Select & copy"; }
+    setTimeout(() => copy.textContent = "Copy", 1600);
   };
 </script>
 </body>
