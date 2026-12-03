@@ -38,7 +38,7 @@ if ($range -ne 256) {
     }
 }
 
-Start-Process $exe
+Start-Process $exe -ArgumentList '--first-run'
 Write-Host "Installed Glow. Look for the orange dot in the taskbar tray (click ^ if it's hidden)."
 if (Get-Process flux -ErrorAction SilentlyContinue) {
     Write-Host 'Note: f.lux is running. Quit it, or the two apps will fight over your screen colours.'

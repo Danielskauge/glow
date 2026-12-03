@@ -12,8 +12,12 @@ namespace Glow
         const string ShowSettingsEvent = @"Local\Glow-show-settings";
 
         [STAThread]
-        static void Main()
+        static void Main(string[] args)
         {
+            // Opened from Downloads (or anywhere else): install a copy and hand over to it.
+            if (Installer.RelaunchFromInstallLocation()) return;
+            bool firstRun = Array.IndexOf(args, "--first-run") >= 0;
+
             using (var mutex = new Mutex(true, @"Local\Glow-single-instance", out bool first))
             {
                 if (!first)
@@ -27,6 +31,7 @@ namespace Glow
                 var app = new GlowApp();
                 var show = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSettingsEvent);
                 new Thread(() => { while (show.WaitOne()) app.ShowSettingsFromAnyThread(); }) { IsBackground = true }.Start();
+                if (firstRun) app.ShowSettingsFromAnyThread();  // so a new user sees that it's running
                 Application.Run(app);
             }
         }

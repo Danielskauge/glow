@@ -38,6 +38,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             .store(in: &cancellables)
 
         update()
+
+        // First launch: show the settings so a new user sees Glow is running (it has no Dock icon).
+        if !UserDefaults.standard.bool(forKey: "launchedBefore") {
+            UserDefaults.standard.set(true, forKey: "launchedBefore")
+            openSettings()
+        }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
