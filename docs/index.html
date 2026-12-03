@@ -70,7 +70,21 @@
     flex: none; padding: 8px 14px; border: 0; border-radius: 8px;
     background: #ff6a33; color: #1a0a05; font: 600 13px -apple-system, "Segoe UI", sans-serif; cursor: pointer;
   }
-  small { margin-top: 14px; color: #7d6a63; font-size: 13px; }
+  .download {
+    display: inline-block; margin: 4px 0 18px; padding: 12px 26px; border-radius: 12px;
+    background: #ff6a33; color: #1a0a05; font-weight: 600; font-size: 16px; text-decoration: none;
+    box-shadow: 0 8px 30px rgba(255, 90, 42, 0.25);
+  }
+  .download:hover { background: #ff7a45; }
+  details { width: 100%; max-width: 620px; text-align: center; margin-top: 6px; }
+  summary { display: inline-block; cursor: pointer; color: #9c8880; font-size: 13px; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover, details[open] summary { color: #f6ece6; }
+  ol { max-width: 440px; margin: 12px auto 8px; padding-left: 20px; text-align: left; color: #c9b5ac; font-size: 14px; }
+  ol li { margin-bottom: 6px; }
+  ol b { color: #f6ece6; font-weight: 600; }
+  details .cmd { margin: 12px auto 4px; }
+  small { margin-top: 28px; color: #7d6a63; font-size: 13px; }
   a { color: inherit; }
   @media (prefers-reduced-motion: reduce) { body { animation-duration: 0s; animation-delay: 0s; } }
 </style>
@@ -83,21 +97,62 @@
     <button data-os="mac" aria-pressed="true">macOS</button>
     <button data-os="win" aria-pressed="false">Windows</button>
   </div>
-  <div class="cmd">
-    <code id="cmd"></code>
-    <button class="copy" id="copy">Copy</button>
-  </div>
-  <small><span id="hint"></span> · <a href="https://github.com/Danielskauge/glow">GitHub</a></small>
+  <a class="download" id="download" href="#">Download</a>
+
+  <details>
+    <summary>First time opening it?</summary>
+    <ol id="steps"></ol>
+  </details>
+  <details>
+    <summary id="alt">Or install from Terminal</summary>
+    <div class="cmd">
+      <code id="cmd"></code>
+      <button class="copy" id="copy">Copy</button>
+    </div>
+  </details>
+
+  <small>Free · <span id="req"></span> · <a href="https://github.com/Danielskauge/glow">GitHub</a></small>
 
 <script>
+  const base = "https://github.com/Danielskauge/glow/releases/latest/download/";
   const os = {
-    mac: { cmd: "curl -fsSL https://raw.githubusercontent.com/Danielskauge/glow/main/install.sh | bash", hint: "Paste into Terminal" },
-    win: { cmd: "irm https://raw.githubusercontent.com/Danielskauge/glow/main/install.ps1 | iex", hint: "Paste into PowerShell" },
+    mac: {
+      label: "Download for macOS",
+      file: base + "Glow.zip",
+      req: "macOS 13 or newer",
+      alt: "Or install from Terminal",
+      cmd: "curl -fsSL https://raw.githubusercontent.com/Danielskauge/glow/main/install.sh | bash",
+      steps: [
+        "Unzip the download if your browser didn't already, and drag <b>Glow</b> into your <b>Applications</b> folder.",
+        "Open Glow. macOS says it can't verify the app: click <b>Done</b>.",
+        "Open <b>System Settings → Privacy &amp; Security</b>, scroll down, click <b>Open Anyway</b> and confirm with your password.",
+        "Glow opens its settings, then lives in your menu bar as a small sun.",
+      ],
+    },
+    win: {
+      label: "Download for Windows",
+      file: base + "Glow.exe",
+      req: "Windows 10 or 11",
+      alt: "Or install from PowerShell",
+      cmd: "irm https://raw.githubusercontent.com/Danielskauge/glow/main/install.ps1 | iex",
+      steps: [
+        "Open <b>Glow.exe</b> from your downloads.",
+        "If you see “Windows protected your PC”, click <b>More info</b>, then <b>Run anyway</b>.",
+        "Glow installs itself and opens its settings. Click <b>Unlock deep red…</b> there for the reddest setting.",
+        "Afterwards it lives in the taskbar tray as an orange dot (click <b>^</b> if it's hidden) and in the Start menu.",
+      ],
+    },
   };
+  const $ = id => document.getElementById(id);
   const buttons = document.querySelectorAll(".os button");
   function pick(key) {
-    document.getElementById("cmd").textContent = os[key].cmd;
-    document.getElementById("hint").textContent = os[key].hint;
+    const o = os[key];
+    $("download").textContent = o.label;
+    $("download").href = o.file;
+    $("req").textContent = o.req;
+    $("alt").textContent = o.alt;
+    $("cmd").textContent = o.cmd;
+    $("steps").innerHTML = o.steps.map(s => `<li>${s}</li>`).join("");
     buttons.forEach(b => b.setAttribute("aria-pressed", b.dataset.os === key));
   }
   buttons.forEach(b => b.onclick = () => pick(b.dataset.os));
